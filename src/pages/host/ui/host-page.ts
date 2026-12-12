@@ -18,6 +18,7 @@ import {
   RoomStore,
   Standings,
   WinnerBanner,
+  endPhaseOnTime,
   normalizeRoomCode,
   playGameSounds,
   type Player,
@@ -82,6 +83,7 @@ export class HostPage implements OnInit {
 
   constructor() {
     playGameSounds(this.store, inject(Sound));
+    endPhaseOnTime(() => (this.host.authorized() ? this.host.key.token : null));
   }
 
   async ngOnInit(): Promise<void> {

@@ -55,6 +55,7 @@ export class RoomStore {
   /** False while the realtime connection is down; what is on screen may be stale. */
   readonly connected = signal(false);
   readonly room = signal<Room | null>(null);
+  readonly roomId = computed(() => this.room()?.id ?? null);
   readonly players = signal<Player[]>([]);
   readonly cells = signal<RoomCell[]>([]);
   readonly onlinePlayerIds = signal<ReadonlySet<string>>(new Set());
@@ -72,8 +73,20 @@ export class RoomStore {
   });
   /** The host's latest call on an answer, while the screens show it; null in between. */
   readonly verdict = signal<Verdict | null>(null);
-  /** When the current "Варіанти" phase ends, in this device's milliseconds; null without a clock. */
+  /** When the current phase ends on this device's clock. */
   readonly phaseEndsAt = signal<number | null>(null);
+  readonly gameEndsAt = computed(() => {
+    const room = this.room();
+    return room?.state === 'estate_playing' && room.estate_ends_at
+      ? Date.parse(room.estate_ends_at)
+      : null;
+  });
+  readonly nextDeadline = computed(() => {
+    const phase = this.phaseEndsAt();
+    const game = this.gameEndsAt();
+    if (phase === null || game === null) return phase ?? game;
+    return Math.min(phase, game);
+  });
   readonly currentCell = computed(() => {
     const cellId = this.room()?.current_cell_id;
     return cellId ? (this.cells().find((c) => c.id === cellId) ?? null) : null;

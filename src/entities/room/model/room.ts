@@ -74,6 +74,7 @@ export interface Room {
   estate_auction: { cell: number; bid: number; leader: string | null } | null;
   estate_regions: string[] | null;
   estate_end_kind: 'laps' | 'minutes' | 'last' | null;
+  estate_winner_id: string | null;
   estate_ends_at: string | null;
   estate_turn_seconds: number | null;
   version: number;

@@ -7,7 +7,6 @@ import {
   HostSession,
   RoomApi,
   RoomStore,
-  endPhaseOnTime,
   type Player,
 } from '@entities/room';
 import { EstateAuction } from '@features/estate-auction';
@@ -44,12 +43,6 @@ export class HostEstatePanel {
   );
   protected readonly removing = signal<Player | null>(null);
   protected readonly removeLabel = (nickname: string) => this.t().remove(nickname);
-
-  constructor() {
-    endPhaseOnTime(['estate_playing'], () =>
-      this.api.estateTimeout(this.host.key.roomId, this.host.key.token),
-    );
-  }
 
   /** The dialog shows a failure itself. */
   protected readonly remove = async (): Promise<void> => {

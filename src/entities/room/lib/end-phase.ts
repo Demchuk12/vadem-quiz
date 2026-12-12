@@ -1,31 +1,37 @@
-import { DestroyRef, effect, inject, signal, untracked } from '@angular/core';
-import type { RoomState } from '../model/room';
+import { effect, inject } from '@angular/core';
+import { ApiError } from '@shared/api';
+import { RoomApi } from '../api/room-api';
 import { RoomStore } from '../model/room-store';
-import { secondsLeft } from './phase-clock';
 
-const TICK_MS = 500;
+const RETRY_MS = 2_000;
 
-/**
- * Ends a phase whose clock has run out, once. There is no server of our own, so the host's page
- * does it. The players may have ended the phase a moment earlier: then there is nothing to report.
- * Injection context.
- */
-export function endPhaseOnTime(
-  states: readonly RoomState[],
-  end: (state: RoomState) => Promise<unknown>,
-): void {
+/** Any participant with a room token can report a deadline. The server decides when to advance. */
+export function endPhaseOnTime(getToken: () => string | null): void {
   const store = inject(RoomStore);
-  const now = signal(Date.now());
-  const timer = setInterval(() => now.set(Date.now()), TICK_MS);
-  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  const api = inject(RoomApi);
 
-  let ended: number | null = null;
-  effect(() => {
-    const state = store.room()?.state;
-    const endsAt = store.phaseEndsAt();
-    if (!state || !states.includes(state) || endsAt === null || endsAt === ended) return;
-    if (secondsLeft(endsAt, now()) > 0) return;
-    ended = endsAt;
-    untracked(() => void end(state).catch(() => undefined));
+  effect((onCleanup) => {
+    const token = getToken();
+    const roomId = store.roomId();
+    const deadline = store.nextDeadline();
+    if (!token || !roomId || deadline === null) return;
+
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const report = async () => {
+      try {
+        if (await api.expirePhase(roomId, token)) return;
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'not_authorized') return;
+      }
+      if (active) timer = setTimeout(report, RETRY_MS);
+    };
+
+    timer = setTimeout(report, Math.max(0, deadline - Date.now()));
+    onCleanup(() => {
+      active = false;
+      clearTimeout(timer);
+    });
   });
 }

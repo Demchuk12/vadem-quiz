@@ -16,7 +16,6 @@ import {
   PhaseTimer,
   RoomApi,
   RoomStore,
-  endPhaseOnTime,
   type BluffHostFact,
 } from '@entities/room';
 import { VdButton } from '@vadem/ui/button';
@@ -61,8 +60,6 @@ export class HostBluffPanel {
           .catch(() => undefined);
       });
     });
-
-    endPhaseOnTime(['bluff_writing', 'bluff_voting'], (state) => this.step(state));
   }
 
   /** The host's button: the step from the current phase to the next one. */

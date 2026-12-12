@@ -14,7 +14,6 @@ import {
   QuestionView,
   RoomApi,
   RoomStore,
-  endPhaseOnTime,
   type HostAnswer,
 } from '@entities/room';
 import { QuestionControls } from '@features/run-question';
@@ -59,8 +58,6 @@ export class HostQuestionPanel {
 
     const tick = setInterval(() => this.seconds.update((s) => s + 1), TICK_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(tick));
-
-    endPhaseOnTime(['buzzing_open'], () => this.api.skipQuestion(this.host.key));
   }
 
   private async loadAnswer(): Promise<void> {

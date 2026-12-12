@@ -50,6 +50,7 @@ const room = (patch: Partial<Room> = {}): Room => ({
   estate_auction: null,
   estate_regions: null,
   estate_end_kind: null,
+  estate_winner_id: null,
   estate_ends_at: null,
   estate_turn_seconds: null,
   version: 1,

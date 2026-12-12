@@ -128,7 +128,6 @@ test('a whole game: closest wins, ties share, the clock ends a round, the final 
 }) => {
   const room = await guessRoom();
   const host = await hostPage(browser, room);
-  await host.clock.install();
   await host.goto(`/host/${room.code}`);
   const stream = await (await browser.newContext()).newPage();
   await stream.goto(`/stream/${room.code}`);
@@ -184,8 +183,7 @@ test('a whole game: closest wins, ties share, the clock ends a round, the final 
   await answer(ann, '190');
   await answer(bob, '210');
   await expect(stream.getByText('Відповіли 2 з 3')).toBeVisible();
-  await host.clock.fastForward('00:31');
-  await expect(rows(stream)).toHaveCount(2);
+  await expect(rows(stream)).toHaveCount(2, { timeout: 35_000 });
   await expect(score(ann)).toHaveText('8');
   await expect(score(bob)).toHaveText('5');
   await expect(cat.getByText('Ви не відповіли')).toBeVisible();

@@ -1,5 +1,14 @@
 @if (running()) {
-  <span class="timer" [class.urgent]="left() <= 5" role="timer" [attr.aria-label]="t().timer">
-    {{ left() }}
+  <span
+    class="timer"
+    [class.game]="game()"
+    [class.urgent]="left() <= 5"
+    role="timer"
+    [attr.aria-label]="game() ? t().gameTimer : t().timer"
+  >
+    @if (game()) {
+      <span aria-hidden="true">{{ t().gameTimer }}</span>
+    }
+    <span>{{ display() }}</span>
   </span>
 }

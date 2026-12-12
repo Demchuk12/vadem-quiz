@@ -4,6 +4,7 @@ import {
   DestroyRef,
   computed,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { injectMessages } from '@shared/i18n';
@@ -23,8 +24,16 @@ export class PhaseTimer {
   private readonly store = inject(RoomStore);
   private readonly now = signal(Date.now());
 
-  protected readonly left = computed(() => secondsLeft(this.store.phaseEndsAt(), this.now()));
-  protected readonly running = computed(() => this.store.phaseEndsAt() !== null);
+  readonly game = input(false);
+  private readonly endsAt = computed(() =>
+    this.game() ? this.store.gameEndsAt() : this.store.phaseEndsAt(),
+  );
+  protected readonly left = computed(() => secondsLeft(this.endsAt(), this.now()));
+  protected readonly running = computed(() => this.endsAt() !== null);
+  protected readonly display = computed(() => {
+    const left = this.left();
+    return this.game() ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : left;
+  });
 
   constructor() {
     const timer = setInterval(() => this.now.set(Date.now()), 250);

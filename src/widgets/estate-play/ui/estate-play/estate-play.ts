@@ -12,9 +12,7 @@ import {
   EstateBoard,
   EstateCard,
   EstateCenter,
-  RoomApi,
   RoomStore,
-  endPhaseOnTime,
   isOwnable,
   regionCells,
   rentOf,
@@ -68,7 +66,6 @@ export class EstatePlay {
   readonly session = input.required<PlayerSession>();
 
   protected readonly store = inject(RoomStore);
-  private readonly api = inject(RoomApi);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly format = injectNumberFormat();
 
@@ -113,10 +110,6 @@ export class EstatePlay {
   });
 
   constructor() {
-    // Any page in the room may say a clock ran out; the database ignores a late second word.
-    endPhaseOnTime(['estate_playing'], () =>
-      this.api.estateTimeout(this.session().roomId, this.session().token),
-    );
     afterRenderEffect(() => {
       const idx = this.focus();
       if (!this.close() || idx === null || this.tab() !== 'board') return;

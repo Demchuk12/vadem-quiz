@@ -18,7 +18,7 @@ export const MESSAGES = defineMessages({
     >,
     endAbout: {
       laps: 'Коли всі зроблять стільки ходів, перемагає найбагатший: гроші, земля й хати.',
-      minutes: 'Коли час мине, гра закінчиться після поточного ходу, і переможе найбагатший.',
+      minutes: 'Гра закінчиться, щойно спливе час. Переможе найбагатший гравець.',
       last: 'Гра триває, поки всі, крім одного, не збанкрутують. Може тривати довго.',
     } as Record<EstateEnd, string>,
     clock: 'Обмежити час на кожен крок ходу',
@@ -83,7 +83,7 @@ export const MESSAGES = defineMessages({
     endValue: { laps: 'How many laps', minutes: 'How many minutes', last: '' },
     endAbout: {
       laps: 'Once everyone has had that many turns, the richest wins: money, land and houses.',
-      minutes: 'Once the time is up, the game ends after the current turn, and the richest wins.',
+      minutes: 'The game ends when time runs out. The richest player wins.',
       last: 'The game goes on until all but one have gone bankrupt. It may take a while.',
     },
     clock: 'Limit the time for each step of a turn',

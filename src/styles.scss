@@ -1,4 +1,38 @@
-@import '@vadem/ui/styles.css';
+@layer vd.reset, vd.tokens, vd.base, vd.components;
+
+@import '@vadem/ui/styles/fonts.css';
+@import '@vadem/ui/styles/tokens/primitives.css';
+@import '@vadem/ui/styles/tokens/semantic.css';
+@import '@vadem/ui/styles/reset.css';
+@import '@vadem/ui/styles/base.css';
+
+@import '@vadem/ui/styles/components/icon.css';
+@import '@vadem/ui/styles/components/button.css';
+@import '@vadem/ui/styles/components/field.css';
+@import '@vadem/ui/styles/components/input.css';
+@import '@vadem/ui/styles/components/checkbox.css';
+@import '@vadem/ui/styles/components/switch.css';
+@import '@vadem/ui/styles/components/badge.css';
+@import '@vadem/ui/styles/components/card.css';
+@import '@vadem/ui/styles/components/skeleton.css';
+@import '@vadem/ui/styles/components/tabs.css';
+@import '@vadem/ui/styles/components/dialog.css';
+@import '@vadem/ui/styles/components/toast.css';
+@import '@vadem/ui/styles/components/select.css';
+@import '@vadem/ui/styles/components/number-input.css';
+@import '@vadem/ui/styles/components/segmented.css';
+@import '@vadem/ui/styles/components/alert.css';
+@import '@vadem/ui/styles/components/empty-state.css';
+@import '@vadem/ui/styles/components/dropzone.css';
+@import '@vadem/ui/styles/components/accordion.css';
+@import '@vadem/ui/styles/components/popover.css';
+@import '@vadem/ui/styles/components/password-input.css';
+@import '@vadem/ui/styles/components/copy-button.css';
+@import '@vadem/ui/styles/components/character-count.css';
+@import '@vadem/ui/styles/components/alert-dialog.css';
+@import '@vadem/ui/styles/components/buzzer.css';
+@import '@vadem/ui/styles/components/board.css';
+@import '@vadem/ui/styles/components/leaderboard.css';
 
 /* The app's identity: a deep emerald, which also tints every neutral through Vadem's tokens. */
 :root {

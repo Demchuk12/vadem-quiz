@@ -28,6 +28,7 @@ import {
   Standings,
   WinnerBanner,
   injectScoreFormat,
+  endPhaseOnTime,
   normalizeRoomCode,
   type PlayerSession,
   VerdictScene,
@@ -95,6 +96,10 @@ export class PlayPage implements OnInit {
   );
 
   private wakeLock: WakeLockSentinel | null = null;
+
+  constructor() {
+    endPhaseOnTime(() => this.session()?.token ?? null);
+  }
 
   async ngOnInit(): Promise<void> {
     const code = normalizeRoomCode(this.room());

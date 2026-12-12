@@ -13,6 +13,9 @@
     }
     <vq-phase-timer />
   </div>
+  @if (store.gameEndsAt() !== null) {
+    <vq-phase-timer [game]="true" />
+  }
   @if (auctionCell(); as cell) {
     <p class="auction">{{ t().estate.auctionOn(cell.name) }}</p>
   }

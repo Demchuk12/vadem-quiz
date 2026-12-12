@@ -156,7 +156,6 @@ test('the host runs the round and the stream shows it without giving the truth a
     [`vq.host.${code}`, hostToken],
   );
   const host = await hostContext.newPage();
-  await host.clock.install();
   await host.goto(`/host/${code}`);
   const stream = await (await browser.newContext()).newPage();
   await stream.goto(`/stream/${code}`);
@@ -187,8 +186,9 @@ test('the host runs the round and the stream shows it without giving the truth a
     await expect(page.getByText('Надіслано')).toBeVisible();
   }
   await expect(stream.getByText('Написали 2 з 3')).toBeVisible();
-  await host.clock.fastForward('00:31');
-  await expect(host.getByRole('button', { name: 'Розкрити варіанти' })).toBeVisible();
+  await expect(host.getByRole('button', { name: 'Розкрити варіанти' })).toBeVisible({
+    timeout: 35_000,
+  });
   await expect(stream.getByText('старих трамваїв')).toBeVisible();
   await expect(stream.getByText('Правда')).toHaveCount(0);
 

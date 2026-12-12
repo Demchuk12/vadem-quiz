@@ -15,6 +15,7 @@ import {
   asKind,
   documentProgress,
   kindOf,
+  provideAiWriting,
   type AnyQuizDocument,
   type SavedQuiz,
 } from '@entities/quiz';
@@ -52,6 +53,7 @@ type LoadState = 'loading' | 'ready' | 'forbidden' | 'error';
     QuizGenerator,
     QuizTransfer,
   ],
+  providers: [provideAiWriting()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'warnBeforeClosing($event)' },
   styleUrl: './quiz-editor-page.scss',

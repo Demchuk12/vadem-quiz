@@ -176,9 +176,9 @@ export class RoomApi {
   estateAnswer(session: PlayerSession, offerId: string, accept: boolean): Promise<void> {
     return this.playerCall('estate_answer', session, { p_offer_id: offerId, p_accept: accept });
   }
-  /** Either the host's token or a player's: anyone in the room may say a clock ran out. */
-  estateTimeout(roomId: string, token: string): Promise<void> {
-    return this.rpc.call('estate_timeout', { p_room_id: roomId, p_token: token });
+  /** Reports a deadline using either a host or player token. False means it is too early. */
+  expirePhase(roomId: string, token: string): Promise<boolean> {
+    return this.rpc.call('expire_phase', { p_room_id: roomId, p_token: token });
   }
   estateRemovePlayer(key: HostKey, playerId: string): Promise<void> {
     return this.hostCall('estate_remove_player', key, { p_player_id: playerId });

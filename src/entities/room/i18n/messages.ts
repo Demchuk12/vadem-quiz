@@ -40,6 +40,7 @@ export const MESSAGES = defineMessages({
     },
     lateLadder: 'Хто натиснув пізніше',
     timer: 'Залишилось секунд',
+    gameTimer: 'До кінця гри',
     progress: {
       wrote: (done: number, total: number) => `Написали ${done} з ${total}`,
       voted: (done: number, total: number) => `Проголосували ${done} з ${total}`,
@@ -208,6 +209,7 @@ export const MESSAGES = defineMessages({
     },
     lateLadder: 'Who pressed later',
     timer: 'Seconds left',
+    gameTimer: 'Time left in the game',
     progress: {
       wrote: (done, total) => `Written: ${done} of ${total}`,
       voted: (done, total) => `Voted: ${done} of ${total}`,

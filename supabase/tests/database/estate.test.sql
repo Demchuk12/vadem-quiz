@@ -1,7 +1,7 @@
 -- "Господар": the quiz, the turn, rent, cards, the queue, auctions, houses, mortgages, trades,
 -- debts, bankruptcy, the clock and the end of the game. Dice and decks are fixed for the test.
 begin;
-select plan(54);
+select plan(63);
 
 create temp table fx on commit drop as select * from public.create_quiz('Estate');
 create function pg_temp.qid() returns uuid language sql as 'select quiz_id from fx';
@@ -175,7 +175,7 @@ select is((pg_temp.room(pg_temp.r1())).estate_step, 'auction',
   'the clock does nothing before its time');
 select pg_temp.expire(pg_temp.r1());
 select throws_ok($$select pg_temp.call('estate_bid', 'Ann', ', 700')$$,
-  'P0001', 'invalid_state', 'no bids once the auction is over');
+  'P0001', 'phase_expired', 'no bids once the auction is over');
 select public.estate_timeout(pg_temp.r1(), (select player_token from pl where nick = 'Ann'));
 select ok(
   (pg_temp.cell(pg_temp.r1(), 6)).owner_id = pg_temp.id('Bob') and pg_temp.money('Bob') = 14100,
@@ -329,6 +329,54 @@ select ok(
       = pg_temp.id('Eve'),
   'the last player left wins'
 );
+
+-- A claim disappears when its creditor leaves; no land or cash can go to a bankrupt player.
+select pg_temp.save(pg_temp.doc('{"endKind":"last","endValue":0}'));
+create temp table r3 on commit drop as select * from public.create_room(pg_temp.qid(), pg_temp.qtok());
+create function pg_temp.r3() returns uuid language sql as 'select room_id from r3';
+select pg_temp.join((select room_code from r3), 'Ira');
+select pg_temp.join((select room_code from r3), 'Jo');
+select pg_temp.join((select room_code from r3), 'Kim');
+update public.players p set joined_at = now() + (array_position(array['Ira','Jo','Kim'], p.nickname) || ' seconds')::interval
+where p.room_id = pg_temp.r3();
+select public.start_game(pg_temp.r3(), (select host_token from r3));
+select pg_temp.expire(pg_temp.r3());
+select throws_ok($$select pg_temp.call('estate_roll', 'Ira')$$,
+  'P0001', 'phase_expired', 'a turn action after its deadline is refused');
+select pg_temp.dice('3,4');
+update public.players set money = 10 where id = pg_temp.id('Ira');
+update public.estate_cells set owner_id = pg_temp.id('Jo') where room_id = pg_temp.r3() and idx = 7;
+select ok(public.expire_phase(pg_temp.r3(), (select player_token from pl where nick = 'Ira')),
+  'a player can report a timed-out roll');
+select is((pg_temp.room(pg_temp.r3())).estate_step, 'debt', 'the unpaid rent becomes a debt');
+select pg_temp.call('estate_give_up', 'Jo');
+select ok((pg_temp.room(pg_temp.r3())).estate_debts is null
+  and (pg_temp.room(pg_temp.r3())).estate_step = 'act',
+  'the remaining debtor resumes their turn when the only creditor leaves');
+select pg_temp.call('estate_give_up', 'Ira');
+select ok((select money = 0 and score = 0 and bankrupt from public.players where id = pg_temp.id('Jo')),
+  'the departed creditor receives no money or property');
+
+select pg_temp.save(pg_temp.doc('{"endKind":"minutes","endValue":10,"turnSeconds":null}'));
+create temp table r4 on commit drop as select * from public.create_room(pg_temp.qid(), pg_temp.qtok());
+create function pg_temp.r4() returns uuid language sql as 'select room_id from r4';
+select pg_temp.join((select room_code from r4), 'Zoe');
+select pg_temp.join((select room_code from r4), 'Ada');
+update public.players p set joined_at = now() + (array_position(array['Zoe','Ada'], p.nickname) || ' seconds')::interval
+where p.room_id = pg_temp.r4();
+select public.start_game(pg_temp.r4(), (select host_token from r4));
+select ok(not public.expire_phase(pg_temp.r4(), (select host_token from r4)),
+  'the overall time limit does not end the game early');
+update public.rooms set estate_ends_at = now() - interval '1 second' where id = pg_temp.r4();
+select throws_ok($$select pg_temp.call('estate_roll', 'Zoe')$$,
+  'P0001', 'phase_expired', 'the overall deadline also applies with the turn clock off');
+select ok(public.expire_phase(pg_temp.r4(), (select host_token from r4)),
+  'the overall deadline can finish the game mid-turn');
+select ok((pg_temp.room(pg_temp.r4())).state = 'finished'
+  and (pg_temp.room(pg_temp.r4())).estate_winner_id = pg_temp.id('Zoe')
+  and (pg_temp.room(pg_temp.r4())).estate_winner_id = (
+    select player_id from public.estate_events where room_id = pg_temp.r4() and code = 'finished'
+  ), 'a tie picks the same winner for the room and log regardless of nickname');
 
 select * from finish();
 rollback;

@@ -1,6 +1,6 @@
 -- The "Варіанти" mode: a round from writing to the reveal, its points and its secrets.
 begin;
-select plan(40);
+select plan(43);
 
 create temp table fx on commit drop as select * from public.create_quiz('Bluff');
 create function pg_temp.qid() returns uuid language sql as 'select quiz_id from fx';
@@ -256,6 +256,20 @@ select throws_ok(
   $$select public.open_question(pg_temp.rid(), pg_temp.tok(), null)$$,
   'P0001', 'invalid_state', 'board actions do not apply to a bluff room'
 );
+
+create temp table timed on commit drop as
+  select * from public.create_room(pg_temp.qid(), pg_temp.qtok());
+create temp table timed_player on commit drop as
+  select * from public.join_room((select room_code from timed), 'Timed');
+select public.join_room((select room_code from timed), n) from unnest(array['Other', 'Third']) as n;
+select public.start_game((select room_id from timed), (select host_token from timed));
+update public.rooms set phase_ends_at = now() - interval '1 second' where id = (select room_id from timed);
+select throws_ok($$select pg_temp.submit('timed_player', 'Late')$$,
+  'P0001', 'phase_expired', 'writing is rejected after the deadline');
+select ok(public.expire_phase((select room_id from timed), (select player_token from timed_player)),
+  'a player can report that writing expired');
+select is((select state::text from public.rooms where id = (select room_id from timed)),
+  'bluff_voting', 'writing moves on to voting after expiry');
 
 select * from finish();
 rollback;

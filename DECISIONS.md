@@ -230,10 +230,9 @@ three states of its own (writing, voting, reveal).
   so the truth cannot stand out by its neatness.
 - Options reach the room only when voting opens, shuffled, with random ids and no authors; votes
   and authors only at the reveal. Secrets stay in `private` until then, as for the board.
-- A phase ends when everyone is done, or when the host ends it: 30 s to write, 20 s to vote. With
-  no server of our own, the host's page ends the phase when its clock runs out. A device's clock
-  may be seconds off the database's, so a page that sees a phase begin times it from that moment;
-  only a page opened mid-phase uses `phase_ends_at`.
+- A phase ends when everyone is done, when the host ends it, or after its deadline. The defaults are
+  30 s to write and 20 s to vote. The database checks deadlines when accepting actions. Player
+  and host pages report expired phases and retry after a failed or early report.
 - At least 3 players, so the truth, the decoy and three lies make a guess hard; 5 to 20 facts.
 - The AI writes all facts in one call, with three decoys each. The first becomes the decoy; the
   others stay in the editor as one-click swaps and are not saved.
@@ -318,10 +317,13 @@ board; the host's page shows it and runs the game but does not play.
 - On a phone the board is a close-up in a scrolling box, which follows the token whose turn it is:
   a finger moves it natively, and a 32-cell ring stays readable. A board's sizes follow its own
   width (container units), so each page only says how wide it is.
-- Every page in the room, host's or players', reports a step whose clock ran out; the database
-  plays the first report out and ignores the rest, so the game goes on without the host's page.
-- `score` holds a player's worth, so the standings and winner screens of the other games work as
-  they are. The game ends after its laps or minutes (at the end of a turn), or when one is left.
+- The host and players report deadlines. The database advances only an expired phase under the
+  room lock. A minutes limit applies even during a turn and with the step clock disabled.
+- Outstanding claims are forfeited when their creditor leaves. The debtor resumes their turn
+  when there are no debts left.
+- `score` holds a player's worth. The room and event log record the richest active player as the
+  winner, with ties decided by turn order. A game can also end after its last lap or when one
+  player remains.
 
 ## Known limits
 

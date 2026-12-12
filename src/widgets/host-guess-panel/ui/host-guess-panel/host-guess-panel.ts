@@ -15,7 +15,6 @@ import {
   PhaseTimer,
   RoomApi,
   RoomStore,
-  endPhaseOnTime,
   type GuessHostQuestion,
 } from '@entities/room';
 import { injectMessages, injectNumberFormat } from '@shared/i18n';
@@ -66,7 +65,6 @@ export class HostGuessPanel {
           .catch(() => undefined);
       });
     });
-    endPhaseOnTime(['guess_open'], () => this.api.guessReveal(this.host.key));
   }
 
   protected next(): void {

@@ -1,6 +1,6 @@
 -- The "На око" mode: places, ties, exact hits, the double last question, and its secrets.
 begin;
-select plan(45);
+select plan(48);
 
 create temp table fx on commit drop as select * from public.create_quiz('Guess');
 create function pg_temp.qid() returns uuid language sql as 'select quiz_id from fx';
@@ -153,6 +153,21 @@ select is((select phase_ends_at from public.rooms where id = (select room_id fro
   'without a clock the question waits for the host');
 select throws_ok($$select public.bluff_next((select room_id from r2), (select host_token from r2))$$,
   'P0001', 'invalid_state', 'another game''s actions do not apply');
+
+select pg_temp.save(pg_temp.doc(5, '{"guessSeconds":30}'));
+create temp table timed on commit drop as
+  select * from public.create_room(pg_temp.qid(), pg_temp.qtok());
+create temp table timed_player on commit drop as
+  select * from public.join_room((select room_code from timed), 'Timed');
+select public.join_room((select room_code from timed), 'Other');
+select public.start_game((select room_id from timed), (select host_token from timed));
+update public.rooms set phase_ends_at = now() - interval '1 second' where id = (select room_id from timed);
+select throws_ok($$select pg_temp.guess('timed_player', '100')$$,
+  'P0001', 'phase_expired', 'guessing is rejected after the deadline');
+select ok(public.expire_phase((select room_id from timed), (select player_token from timed_player)),
+  'a player can report the end of guessing');
+select is((select state::text from public.rooms where id = (select room_id from timed)),
+  'guess_reveal', 'the deadline reveals the number');
 
 select * from finish();
 rollback;
