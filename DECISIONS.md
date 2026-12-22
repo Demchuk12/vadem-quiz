@@ -325,6 +325,15 @@ board; the host's page shows it and runs the game but does not play.
   winner, with ties decided by turn order. A game can also end after its last lap or when one
   player remains.
 
+## D34 — The demo is an ordinary room with a ready quiz
+
+A visitor has no quiz and no friends at hand. "Try the demo" on the join page creates a ready board
+in the current language and opens a room with it, through the same functions as any host; the lobby
+then offers a player in a new tab, since the host and a player keep separate keys in one browser.
+Nothing in the database knows about demos. It takes a click, so that crawlers create no rooms, and a
+browser reuses its demo quiz, so only rooms add up, as they do for everyone. The button hides on a
+shared link: whoever opens that came to join a game.
+
 ## Known limits
 
 - Image upload is open to the anon key: Storage policies cannot check our tokens. Size, type and path

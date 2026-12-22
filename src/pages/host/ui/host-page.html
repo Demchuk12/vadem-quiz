@@ -30,6 +30,17 @@
     <vq-sidebar-layout>
       @switch (room.state) {
         @case ('lobby') {
+          @if (demo()) {
+            <div vdAlert variant="info" role="note">
+              <p>{{ t().demo }}</p>
+              <div class="demo-player">
+                <a vdButton size="sm" target="_blank" rel="noopener" [href]="joinUrl()">
+                  <vd-icon slot="start" name="user" />
+                  {{ t().demoPlayer }}
+                </a>
+              </div>
+            </div>
+          }
           <section vdCard>
             <vq-room-join-info [code]="room.code" copyable>
               <button

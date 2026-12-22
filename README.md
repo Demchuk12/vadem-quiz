@@ -30,6 +30,9 @@ To play from a phone on the same network, serve with `npx ng serve --host 0.0.0.
 
 Quiz access is stored in the browser that created the quiz, so export quizzes you want to keep.
 
+To look around alone, press **Спробувати демо** on the join page: it opens a room with a ready quiz,
+and the lobby has a button that opens a player in another tab.
+
 ## Install as an app
 
 The site is a PWA: Chrome and Edge offer **Встановити застосунок** on the join page, and on iPhone it

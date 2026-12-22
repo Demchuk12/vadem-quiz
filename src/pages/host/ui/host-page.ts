@@ -24,6 +24,7 @@ import {
   type Player,
   type RoomCell,
 } from '@entities/room';
+import { SavedQuizzes } from '@entities/quiz';
 import { AdjustScoreDialog } from '@features/adjust-score';
 import { FinishGameButton } from '@features/finish-game';
 import { Sound } from '@shared/lib';
@@ -75,10 +76,16 @@ export class HostPage implements OnInit {
   protected readonly store = inject(RoomStore);
   protected readonly host = inject(HostSession);
   private readonly links = inject(RoomLinks);
+  private readonly quizzes = inject(SavedQuizzes);
 
   protected readonly adjusting = signal<Player | null>(null);
   private readonly code = computed(() => normalizeRoomCode(this.room()));
   protected readonly streamUrl = computed(() => this.links.stream(this.code()));
+  protected readonly joinUrl = computed(() => this.links.join(this.code()));
+  /** Someone who came to look has no friends at hand: they are shown how to play alone. */
+  protected readonly demo = computed(() =>
+    this.quizzes.list().some((quiz) => quiz.demo && quiz.lastRoomCode === this.code()),
+  );
   protected readonly minPlayers = computed(() => MIN_PLAYERS[this.store.room()?.mode ?? 'board']);
 
   constructor() {
