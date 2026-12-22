@@ -18,5 +18,8 @@
     }
     <vq-join-form [code]="code()" />
     <vq-install-app-button />
+    @if (!code()) {
+      <vq-try-demo-button />
+    }
   </div>
 </div>

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { QuizMode } from './quiz-kind.types';
+import type { Locale } from '@shared/i18n';
 import { readJson, writeJson } from '@shared/lib';
 
 export interface SavedQuiz {
@@ -10,6 +11,8 @@ export interface SavedQuiz {
   mode?: QuizMode;
   /** The last room started from this quiz, so the host can get back to it. */
   lastRoomCode?: string;
+  /** The ready quiz of the demo, and the language it is in. */
+  demo?: Locale;
 }
 
 const KEY = 'vq.quizzes';
