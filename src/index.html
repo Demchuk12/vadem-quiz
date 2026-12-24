@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk" data-theme="dark">
+<html lang="uk" data-theme="dark" data-primary="accent">
   <head>
     <meta charset="utf-8" />
     <title>Квіз із друзями</title>
@@ -18,7 +18,7 @@
       try {
         if (JSON.parse(localStorage.getItem('vq.theme')) === 'light') {
           document.documentElement.dataset.theme = 'light';
-          document.querySelector('meta[name="theme-color"]').content = '#f4f8f6';
+          document.querySelector('meta[name="theme-color"]').content = '#edf1ef';
         }
       } catch {
         // Without storage the app opens dark.

@@ -8,7 +8,7 @@ export type ThemeName = (typeof THEMES)[number];
 const THEME_KEY = 'vq.theme';
 
 /** The browser's own bars, matched to the page's background. index.html repeats these too. */
-const BAR_COLORS: Record<ThemeName, string> = { dark: '#0a100c', light: '#f4f8f6' };
+const BAR_COLORS: Record<ThemeName, string> = { dark: '#0a100c', light: '#edf1ef' };
 
 const isTheme = (value: unknown): value is ThemeName => THEMES.includes(value as ThemeName);
 
