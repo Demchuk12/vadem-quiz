@@ -334,6 +334,13 @@ Nothing in the database knows about demos. It takes a click, so that crawlers cr
 browser reuses its demo quiz, so only rooms add up, as they do for everyone. The button hides on a
 shared link: whoever opens that came to join a game.
 
+## D35 — Vadem 1.0 keeps the emerald
+
+Since 0.10 the library's main buttons are ink and its neutrals no longer follow the accent. This app's
+identity is the emerald (D10), so `data-primary="accent"` on `<html>` keeps the main button green, and
+`--vd-hue-neutral` with `--vd-chroma-neutral` in `styles.scss` keep the tint. The light page is a step
+darker in Vadem now, and the browser bar follows it.
+
 ## Known limits
 
 - Image upload is open to the anon key: Storage policies cannot check our tokens. Size, type and path

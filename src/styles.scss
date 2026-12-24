@@ -38,6 +38,8 @@
 :root {
   --vd-hue-accent: 158;
   --vd-chroma-accent: 0.15;
+  --vd-hue-neutral: var(--vd-hue-accent);
+  --vd-chroma-neutral: 0.012;
 }
 
 html {
